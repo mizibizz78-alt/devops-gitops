@@ -26,7 +26,7 @@ devops-gitops/
 ├── monitoring/
 │   ├── prometheus-values.yaml
 │   ├── loki-values.yaml
-│   ├── promtail-values.yaml
+│   ├── alloy-values.yaml
 │   ├── servicemonitors/devops-app-servicemonitor.yaml
 │   ├── alerts/app-alert-rules.yaml
 │   └── dashboards/python-app-dashboard.json

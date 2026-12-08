@@ -13,7 +13,7 @@ patches:
   - path: patch-service.yaml
 
 images:
-  - name: your-dockerhub-user/hello-newapp
+  - name: devops-app
     newName: your-dockerhub-user/hello-newapp
     newTag: "initial"
     # digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
