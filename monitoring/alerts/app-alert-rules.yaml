@@ -19,6 +19,15 @@ spec:
             summary: "devops-app target down in {{ $labels.namespace }}"
             description: "Prometheus cannot scrape devops-app in namespace {{ $labels.namespace }} for more than 1 minute."
 
+        - alert: DevopsAppUnavailable
+          expr: kube_deployment_status_replicas_available{namespace=~"dev|qa|prd",deployment="devops-app"} == 0
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "devops-app has zero available replicas in {{ $labels.namespace }}"
+            description: "Deployment devops-app in namespace {{ $labels.namespace }} has 0 available replicas for more than 30 seconds."
+
         - alert: DevopsAppHighErrorRate
           expr: |
             (
@@ -37,14 +46,14 @@ spec:
           expr: |
             histogram_quantile(
               0.95,
-              sum by (le, namespace) (rate(response_time_seconds_bucket[5m]))
+              sum by (le, namespace) (rate(response_time_seconds_bucket{endpoint!~"/api/(users|orders|products)"}[5m]))
             ) > 2.5
           for: 3m
           labels:
             severity: warning
           annotations:
             summary: "High p95 response latency in {{ $labels.namespace }}"
-            description: "p95 response latency exceeded 2.5s in namespace {{ $labels.namespace }}."
+            description: "Real HTTP p95 response latency exceeded 2.5s in namespace {{ $labels.namespace }}."
 
     - name: kubernetes-infrastructure.rules
       rules:
