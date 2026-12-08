@@ -15,8 +15,8 @@ patches:
 images:
   - name: devops-app
     newName: mizibizz/hello-newapp
-    newTag: "077fca1"
-    digest: sha256:4dd0fd887fa49232f513a91916f19ae23c3e360662adc1c68d91c96d83dba5b7
+    newTag: "ba88a59"
+    digest: sha256:713152884d67da136d9bf1b1982901279a2685f25a7d899a02649c93b0c26ccb
 
 configMapGenerator:
   - name: devops-app-config
@@ -24,8 +24,8 @@ configMapGenerator:
     literals:
       - APP_ENV=prd
       - LOG_LEVEL=WARNING
-      - APP_VERSION=1.0.3-077fca1
-      - GIT_SHA=077fca1
+      - APP_VERSION=1.0.0-ba88a59
+      - GIT_SHA=ba88a59
 
 labels:
   - pairs:
