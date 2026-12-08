@@ -14,7 +14,7 @@ patches:
 
 images:
   - name: devops-app
-    newName: your-dockerhub-user/hello-newapp
+    newName: mizibizz/hello-newapp
     newTag: "initial"
     # digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
 
