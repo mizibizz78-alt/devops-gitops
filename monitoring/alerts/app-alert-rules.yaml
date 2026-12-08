@@ -46,7 +46,7 @@ spec:
           expr: |
             histogram_quantile(
               0.95,
-              sum by (le, namespace) (rate(response_time_seconds_bucket{endpoint!~"/api/(users|orders|products)"}[5m]))
+              sum by (le, namespace) (rate(response_time_seconds_bucket{exported_endpoint!~"/api/(users|orders|products)"}[5m]))
             ) > 2.5
           for: 3m
           labels:
