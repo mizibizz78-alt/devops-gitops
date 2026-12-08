@@ -1,5 +1,5 @@
 # Helm values for prometheus-community/kube-prometheus-stack
-# Right-sized for a single t3.large k3s node (2 vCPU / 8 GiB RAM).
+# Optimized for a single-node 2 vCPU / 8 GiB RAM / 40 GB EBS k3s EC2 lab host (m7i-flex.large).
 #
 # SECURITY: Never hardcode grafana.adminPassword in Git.
 # Create the secret out-of-band before installing:
@@ -7,21 +7,32 @@
 #     --from-literal=admin-user=admin \
 #     --from-literal=admin-password='<STRONG_PASSWORD>'
 
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
 prometheus:
   prometheusSpec:
-    retention: 7d
-    retentionSize: "5GB"
+    retention: 5d
+    retentionSize: "3GB"
+    scrapeInterval: 30s
+    evaluationInterval: 30s
     # Discover ServiceMonitors and PrometheusRules across dev, qa, prd, monitoring
     serviceMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     resources:
       requests:
-        cpu: 150m
-        memory: 384Mi
+        cpu: 100m
+        memory: 256Mi
       limits:
         cpu: 500m
-        memory: 1Gi
+        memory: 768Mi
     storageSpec:
       volumeClaimTemplate:
         spec:
@@ -32,13 +43,14 @@ prometheus:
 
 alertmanager:
   alertmanagerSpec:
+    retention: 72h
     resources:
       requests:
-        cpu: 50m
-        memory: 64Mi
+        cpu: 25m
+        memory: 48Mi
       limits:
-        cpu: 200m
-        memory: 256Mi
+        cpu: 150m
+        memory: 192Mi
 
 grafana:
   enabled: true
@@ -51,8 +63,8 @@ grafana:
     nodePort: 30300
   resources:
     requests:
-      cpu: 100m
-      memory: 192Mi
+      cpu: 75m
+      memory: 160Mi
     limits:
       cpu: 300m
       memory: 512Mi
@@ -66,6 +78,13 @@ grafana:
       access: proxy
       isDefault: false
   sidecar:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 48Mi
+      limits:
+        cpu: 150m
+        memory: 160Mi
     dashboards:
       enabled: true
       label: grafana_dashboard
@@ -84,5 +103,23 @@ kubeProxy:
 nodeExporter:
   enabled: true
 
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 24Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
 kubeStateMetrics:
   enabled: true
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 48Mi
+    limits:
+      cpu: 100m
+      memory: 160Mi
