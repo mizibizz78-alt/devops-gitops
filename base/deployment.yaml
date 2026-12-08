@@ -27,6 +27,8 @@ spec:
         prometheus.io/path: "/metrics"
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: dockerhub-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

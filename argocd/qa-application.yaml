@@ -8,7 +8,7 @@ metadata:
 spec:
   project: devops-app
   source:
-    repoURL: https://github.com/your-org/devops-gitops.git
+    repoURL: https://github.com/mizibizz78-alt/devops-gitops.git
     targetRevision: main
     path: overlays/qa
   destination:

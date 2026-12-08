@@ -7,7 +7,7 @@ spec:
   description: Least-privilege Argo CD project for DEV, QA, and PRD deployments of devops-app
   # Restrict to your GitOps repository (update URL before applying)
   sourceRepos:
-    - "https://github.com/your-org/devops-gitops.git"
+    - "https://github.com/mizibizz78-alt/devops-gitops.git"
   destinations:
     - namespace: dev
       server: https://kubernetes.default.svc
