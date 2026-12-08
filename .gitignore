@@ -1,0 +1,22 @@
+# Never commit Kubernetes secrets or unencrypted credentials
+*secret*.yaml
+*secret*.yml
+!**/sealed-secret*.yaml
+!**/external-secret*.yaml
+*.key
+*.pem
+*.crt
+.env
+.env.*
+
+# Local rendered / temporary files
+*.bak
+*.tmp
+rendered/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

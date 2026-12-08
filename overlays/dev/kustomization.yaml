@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dev
+
+resources:
+  - namespace.yaml
+  - resourcequota.yaml
+  - ../../base
+
+patches:
+  - path: patch-deployment.yaml
+  - path: patch-service.yaml
+
+images:
+  - name: your-dockerhub-user/hello-newapp
+    newName: your-dockerhub-user/hello-newapp
+    newTag: "initial"
+    # digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+configMapGenerator:
+  - name: devops-app-config
+    behavior: merge
+    literals:
+      - APP_ENV=dev
+      - LOG_LEVEL=DEBUG
+      - APP_VERSION=1.0.0-initial
+      - GIT_SHA=initial
+
+labels:
+  - pairs:
+      environment: dev
+    includeSelectors: false

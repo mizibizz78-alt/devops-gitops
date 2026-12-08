@@ -1,0 +1,88 @@
+# Helm values for prometheus-community/kube-prometheus-stack
+# Right-sized for a single t3.large k3s node (2 vCPU / 8 GiB RAM).
+#
+# SECURITY: Never hardcode grafana.adminPassword in Git.
+# Create the secret out-of-band before installing:
+#   kubectl -n monitoring create secret generic grafana-admin-credentials \
+#     --from-literal=admin-user=admin \
+#     --from-literal=admin-password='<STRONG_PASSWORD>'
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    retentionSize: "5GB"
+    # Discover ServiceMonitors and PrometheusRules across dev, qa, prd, monitoring
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 150m
+        memory: 384Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+
+grafana:
+  enabled: true
+  admin:
+    existingSecret: grafana-admin-credentials
+    userKey: admin-user
+    passwordKey: admin-password
+  service:
+    type: NodePort
+    nodePort: 30300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 2Gi
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki.monitoring.svc.cluster.local:3100
+      access: proxy
+      isDefault: false
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+
+# Disable components not exposed directly on single-node k3s to avoid false target-down alerts
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+nodeExporter:
+  enabled: true
+
+kubeStateMetrics:
+  enabled: true

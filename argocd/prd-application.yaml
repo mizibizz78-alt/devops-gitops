@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devops-app-prd
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: devops-app
+  source:
+    repoURL: https://github.com/your-org/devops-gitops.git
+    targetRevision: main
+    path: overlays/prd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prd
+  syncPolicy:
+    # Production approval gate: automated sync is intentionally omitted so an operator
+    # must explicitly approve sync in Argo CD (or merge a protected PR + sync).
+    # Once synced, enable self-heal or use PR-gated automated sync per organizational policy.
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

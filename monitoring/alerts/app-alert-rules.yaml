@@ -1,0 +1,85 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: devops-e2e-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+    app.kubernetes.io/part-of: devops-e2e
+spec:
+  groups:
+    - name: devops-app.rules
+      rules:
+        - alert: DevopsAppDown
+          expr: up{job="devops-app"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "devops-app target down in {{ $labels.namespace }}"
+            description: "Prometheus cannot scrape devops-app in namespace {{ $labels.namespace }} for more than 1 minute."
+
+        - alert: DevopsAppHighErrorRate
+          expr: |
+            (
+              sum by (namespace) (rate(flask_http_responses_total{status=~"5.."}[5m]))
+              /
+              clamp_min(sum by (namespace) (rate(flask_http_responses_total[5m])), 0.001)
+            ) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High HTTP 5xx error rate in {{ $labels.namespace }}"
+            description: "More than 5% of HTTP responses returned 5xx in namespace {{ $labels.namespace }} over the last 5 minutes."
+
+        - alert: DevopsAppHighResponseLatency
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le, namespace) (rate(response_time_seconds_bucket[5m]))
+            ) > 2.5
+          for: 3m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High p95 response latency in {{ $labels.namespace }}"
+            description: "p95 response latency exceeded 2.5s in namespace {{ $labels.namespace }}."
+
+    - name: kubernetes-infrastructure.rules
+      rules:
+        - alert: DevopsPodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace=~"dev|qa|prd"}[10m]) > 3
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} is crash-looping in {{ $labels.namespace }}"
+            description: "Container {{ $labels.container }} restarted more than 3 times in 10 minutes."
+
+        - alert: NodeHighCPUUtilization
+          expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High node CPU utilization ({{ $value | printf \"%.1f\" }}%)"
+            description: "EC2 k3s node CPU usage has stayed above 85% for 5 minutes."
+
+        - alert: NodeHighMemoryUtilization
+          expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High node memory utilization ({{ $value | printf \"%.1f\" }}%)"
+            description: "EC2 k3s node memory usage has stayed above 85% for 5 minutes."
+
+        - alert: NodeLowDiskSpace
+          expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"}) * 100 < 15
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Low root disk space (< 15% free)"
+            description: "Available disk space on / has dropped below 15%."
