@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  # Least-privilege default: authenticated non-admin users receive read-only access only.
+  policy.default: role:readonly
+  scopes: "[groups]"
+  policy.csv: |
+    # ---------------------------------------------------------------------------
+    # Role: ci-observer (read-only visibility; CANNOT sync any environment)
+    # ---------------------------------------------------------------------------
+    p, role:ci-observer, applications, get, devops-app/*, allow
+    p, role:ci-observer, applications, sync, devops-app/*, deny
+    p, role:ci-observer, applications, override, devops-app/*, deny
+    p, role:ci-observer, applications, update, devops-app/*, deny
+    p, role:ci-observer, applications, delete, devops-app/*, deny
+
+    # ---------------------------------------------------------------------------
+    # Role: dev-deployer (may sync DEV and QA only; EXPLICITLY DENIED on PRD)
+    # ---------------------------------------------------------------------------
+    p, role:dev-deployer, applications, get, devops-app/*, allow
+    p, role:dev-deployer, applications, sync, devops-app/devops-app-dev, allow
+    p, role:dev-deployer, applications, sync, devops-app/devops-app-qa, allow
+    p, role:dev-deployer, applications, sync, devops-app/devops-app-prd, deny
+    p, role:dev-deployer, applications, override, devops-app/devops-app-prd, deny
+    p, role:dev-deployer, applications, update, devops-app/devops-app-prd, deny
+    p, role:dev-deployer, applications, delete, devops-app/devops-app-prd, deny
+
+    # ---------------------------------------------------------------------------
+    # Role: prd-approver (authorized to review and manually sync PRD releases)
+    # ---------------------------------------------------------------------------
+    p, role:prd-approver, applications, get, devops-app/*, allow
+    p, role:prd-approver, applications, sync, devops-app/devops-app-prd, allow
+    p, role:prd-approver, applications, sync, devops-app/devops-app-qa, allow
+    p, role:prd-approver, applications, sync, devops-app/devops-app-dev, allow
+    p, role:prd-approver, logs, get, devops-app/*, allow
+
+    # Example local account / OIDC group bindings:
+    g, dev-engineers, role:dev-deployer
+    g, release-approvers, role:prd-approver
+    g, ci-bots, role:ci-observer

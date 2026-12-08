@@ -33,3 +33,16 @@ spec:
       kind: Ingress
   orphanedResources:
     warn: true
+  roles:
+    - name: dev-deployer
+      description: May sync DEV and QA applications only; production sync is explicitly denied.
+      policies:
+        - p, proj:devops-app:dev-deployer, applications, get, devops-app/*, allow
+        - p, proj:devops-app:dev-deployer, applications, sync, devops-app/devops-app-dev, allow
+        - p, proj:devops-app:dev-deployer, applications, sync, devops-app/devops-app-qa, allow
+        - p, proj:devops-app:dev-deployer, applications, sync, devops-app/devops-app-prd, deny
+    - name: prd-approver
+      description: Authorized release approvers permitted to manually sync PRD.
+      policies:
+        - p, proj:devops-app:prd-approver, applications, get, devops-app/*, allow
+        - p, proj:devops-app:prd-approver, applications, sync, devops-app/devops-app-prd, allow
